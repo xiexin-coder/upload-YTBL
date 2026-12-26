@@ -1,0 +1,24 @@
+{
+  "voices": {
+    "zh": "zh-CN-XiaoxiaoNeural",
+    "en": "en-US-AriaNeural"
+  },
+  "zh": [
+    { "start": 0.8, "max_dur": 9.0, "text": "先看结果：一个 Hello World 网页，已经跑在 Cloud Run 上，打开服务网址就能访问。" },
+    { "start": 10.3, "max_dur": 7.0, "text": "第一步，装好并初始化 gcloud CLI，再创建或选好一个项目。" },
+    { "start": 17.8, "max_dur": 7.0, "text": "第二步，启用 Cloud Run 和 Cloud Build 两个 API。" },
+    { "start": 25.3, "max_dur": 12.4, "text": "第三步，在源码目录运行 gcloud run deploy --source .，自动构建镜像，提示一路按 y，就能拿到服务网址。" },
+    { "start": 38.4, "max_dur": 9.4, "text": "避坑提醒：部署时如果提示启用额外 API，比如 Artifact Registry，或者要创建仓库，记得按 y，不要按 n。" },
+    { "start": 48.3, "max_dur": 6.0, "text": "之后可以继续开发、本地测试；用完记得删掉测试项目，避免计费。" },
+    { "start": 54.7, "max_dur": 5.0, "text": "完整教程在 docs.cloud.google.com，一分钟上手 Cloud Run。" }
+  ],
+  "en": [
+    { "start": 0.8, "max_dur": 9.0, "text": "Here's the result: a Hello World page, live on Cloud Run. Open the service URL and you're done." },
+    { "start": 10.3, "max_dur": 7.0, "text": "Step one: install and initialize the gcloud CLI, then create or select a project." },
+    { "start": 17.8, "max_dur": 7.0, "text": "Step two: enable the Cloud Run and Cloud Build APIs." },
+    { "start": 25.3, "max_dur": 12.4, "text": "Step three: in your source folder, run gcloud run deploy, source dot. It builds the image automatically. Press y at each prompt, and you will get a service URL." },
+    { "start": 38.4, "max_dur": 9.4, "text": "Watch out: when prompted to enable extra APIs like Artifact Registry, or to create a repository, press y, not n." },
+    { "start": 48.3, "max_dur": 6.0, "text": "Next, keep developing and test locally. Delete your test project to avoid charges." },
+    { "start": 54.7, "max_dur": 5.0, "text": "Docs at docs dot cloud dot google dot com. Cloud Run in one minute." }
+  ]
+}

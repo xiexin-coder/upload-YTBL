@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Google Cloud · 60 秒上手 Cloud Run</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #F6F2E9; }
+  body { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; color: #16181A; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background-color: #F6F2E9;
+    background-image: radial-gradient(#E2DBCB 1.5px, transparent 1.5px);
+    background-size: 34px 34px; }
+  #prog { position: absolute; left: 0; top: 0; height: 6px; width: 0;
+    background: linear-gradient(90deg, #1A73E8, #34A853); z-index: 60; }
+  #top { position: absolute; left: 72px; right: 72px; top: 26px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between; z-index: 50; }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 700; color: #34322D; letter-spacing: .4px; }
+  .brand img { height: 38px; width: auto; }
+  #chapters { display: flex; gap: 10px; }
+  #chapters span { font-size: 21px; font-weight: 600; color: #7D776B; padding: 9px 22px; border-radius: 999px;
+    border: 2px solid transparent; transition: none; }
+  #chapters span.done { color: #1A73E8; }
+  #chapters span.on { background: #1B1D1E; color: #FFF; }
+  .dur { font-family: Consolas, monospace; font-size: 22px; color: #7D776B; }
+
+  #content { position: absolute; left: 0; top: 118px; width: 1920px; height: 764px; }
+  .scene { position: absolute; inset: 0; display: none; opacity: 0; }
+  .col-left { position: absolute; left: 84px; top: 16px; width: 456px; height: 730px; }
+  .kicker { display: inline-flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; color: #1A73E8; letter-spacing: .6px; }
+  .kicker i { font-style: normal; font-size: 16px; font-weight: 700; letter-spacing: 2px; background: #1A73E8; color: #FFF;
+    padding: 6px 13px; border-radius: 9px; font-family: Consolas, monospace; }
+  .kicker.warn { color: #C5221F; }
+  .kicker.warn i { background: #C5221F; letter-spacing: 1px; }
+  h1 { font-size: 76px; line-height: 1.08; font-weight: 800; letter-spacing: -1.5px; margin: 20px 0 22px; color: #16181A; }
+  h1 em { font-style: normal; color: #1A73E8; }
+  .warnc h1 em { color: #D93025; }
+  .lead { font-size: 27px; line-height: 1.56; color: #4B463C; font-weight: 500; margin-bottom: 26px; }
+  .pts { list-style: none; display: flex; flex-direction: column; gap: 15px; }
+  .pts li { position: relative; padding-left: 36px; font-size: 23px; line-height: 1.45; color: #2C2A25; font-weight: 500; }
+  .pts li::before { content: "✓"; position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%;
+    background: #E5EFFD; color: #1A73E8; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .pts li code, .lead code { font-family: Consolas, monospace; font-size: 20px; background: #EAF2FE; color: #174EA6;
+    padding: 2px 8px; border-radius: 6px; }
+  .crewmini { position: absolute; left: 6px; bottom: 2px; display: flex; align-items: flex-end; gap: 16px; }
+  .crewmini img { height: 142px; width: auto; filter: drop-shadow(0 16px 18px rgba(50, 40, 15, .18)); }
+
+  .panel { position: absolute; left: 588px; top: 0; width: 1248px; height: 700px; border-radius: 28px; overflow: hidden;
+    box-shadow: 0 36px 70px -34px rgba(45, 38, 20, .5), 0 1px 0 rgba(255, 255, 255, .7) inset; }
+
+  /* browser (scene 1) */
+  .browser { background: #FFF; border: 1px solid rgba(20, 20, 20, .08); }
+  .bar { height: 74px; background: #F1F2F4; display: flex; align-items: center; padding: 0 28px; gap: 18px; border-bottom: 1px solid #E6E7E9; }
+  .dots { display: flex; gap: 9px; }
+  .dots i { width: 14px; height: 14px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #FF5F57; } .dots i:nth-child(2) { background: #FEBC2E; } .dots i:nth-child(3) { background: #28C840; }
+  .url { flex: 1; height: 44px; background: #FFF; border: 1px solid #DADCE0; border-radius: 12px; display: flex; align-items: center;
+    padding: 0 20px; font-family: Consolas, monospace; font-size: 22px; color: #3C4043; gap: 10px; }
+  .url svg { width: 20px; height: 20px; flex: none; }
+  .bpage { height: calc(100% - 74px); display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(#FFFFFF, #FAFAFB); }
+  .hw { font-size: 132px; font-weight: 800; letter-spacing: -3px; color: #202124; }
+  .hwsub { font-size: 26px; color: #80868B; margin-top: 8px; }
+  .toast { position: absolute; left: 40px; bottom: 40px; background: #E6F4EA; border: 1px solid #CDE9D5; color: #137333;
+    font-size: 21px; font-weight: 600; padding: 14px 22px; border-radius: 14px; display: flex; align-items: center; gap: 10px; }
+  .toast b { font-size: 24px; }
+  .cmdchip { position: absolute; left: 588px; top: 716px; background: #1B1D1E; color: #F6F2E9; font-family: Consolas, monospace;
+    font-size: 25px; padding: 12px 24px; border-radius: 14px; display: flex; gap: 12px; align-items: center; }
+  .cmdchip .dollar { color: #FBBC04; font-weight: 700; }
+
+  /* terminal */
+  .term { background: #0F1420; color: #E7ECF5; }
+  .tbar { height: 64px; background: #171D2C; display: flex; align-items: center; padding: 0 26px; gap: 16px; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+  .ttl { font-family: Consolas, monospace; font-size: 21px; color: #8B96AB; margin-left: 8px; }
+  .tbody { padding: 30px 52px; height: calc(100% - 64px); display: flex; flex-direction: column; justify-content: center;
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 30px; line-height: 1.5; }
+  .line { margin-bottom: 14px; white-space: nowrap; }
+  .ps1 { color: #56C1FF; margin-right: 16px; }
+  .cmd { color: #F3F6FF; }
+  .cur { display: inline-block; width: 15px; height: 32px; background: #FBBC04; margin-left: 6px; vertical-align: -4px; }
+  .ok { color: #5CE1A4; font-size: 27px; margin: 6px 0 22px 6px; }
+  .ok b { margin-right: 10px; }
+  .dim { color: #8B96AB; }
+  .s3 .tbody { font-size: 25px; }
+  .apwrap { display: flex; gap: 22px; margin-top: 34px; }
+  .api { flex: 1; background: rgba(52, 168, 83, .12); border: 1px solid rgba(52, 168, 83, .42); border-radius: 18px; padding: 22px 26px; }
+  .api b { display: block; font-size: 27px; font-weight: 700; color: #FFF; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
+  .api span { display: block; font-size: 21px; color: #8B96AB; margin-top: 6px; }
+  .api em { display: inline-block; margin-top: 12px; font-style: normal; font-size: 21px; color: #5CE1A4; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
+  .fn { margin-top: 26px; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 21px; color: #8B96AB; }
+
+  /* scene 4 */
+  .s4 .tbody { padding-top: 34px; }
+  .s4 .line.cmdline { font-size: 29px; margin-bottom: 20px; }
+  .prompts { display: flex; flex-direction: column; gap: 8px; margin: 0 0 4px 4px; }
+  .prow { display: flex; align-items: baseline; gap: 22px; font-size: 25px; line-height: 1.5; }
+  .prow .q { color: #B9C4D6; min-width: 640px; }
+  .prow .arr { color: #6B778C; }
+  .prow .a { color: #FBBC04; font-weight: 700; }
+  .success { margin-top: 16px; background: rgba(52, 168, 83, .16); border: 1px solid rgba(52, 168, 83, .46); border-radius: 14px;
+    padding: 13px 22px; color: #7CE8B0; font-size: 25px; }
+  .urlrow { margin-top: 12px; font-size: 24px; color: #A8C7FA; }
+
+  /* pitfall (scene 5) */
+  .pitfall { background: #FFFDFB; border: 2px solid #F1C7C0; }
+  .ph { background: #FCEBE7; color: #B3261E; padding: 24px 36px; font-size: 29px; font-weight: 700; border-bottom: 1px solid #F1C7C0; display: flex; align-items: center; gap: 14px; }
+  .ph .tri { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #D93025; color: #FFF; font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .prow2 { margin: 26px 34px 0; padding: 26px 30px; background: #FFF; border: 1px solid #EEE2D8; border-radius: 18px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .prow2 .q { font-size: 27px; font-weight: 600; color: #26221C; line-height: 1.4; }
+  .ans { display: flex; align-items: center; gap: 14px; flex: none; }
+  .no { font-family: Consolas, monospace; font-size: 27px; font-weight: 700; color: #B3261E; background: #FCE7E3; padding: 5px 16px; border-radius: 10px; position: relative; }
+  .no s { text-decoration: line-through; text-decoration-thickness: 3px; }
+  .yes { font-family: Consolas, monospace; font-size: 29px; font-weight: 800; color: #FFF; background: #1E8E3E; padding: 5px 20px; border-radius: 10px; }
+  .pexp { margin: 26px 36px 0; font-size: 25px; line-height: 1.56; color: #5C5348; }
+  .pflow { margin: 22px 36px 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .pflow .st { background: #F1E9DC; color: #4A4237; font-size: 22px; font-weight: 600; padding: 7px 16px; border-radius: 999px; }
+  .pflow .st.go { background: #1E8E3E; color: #FFF; }
+  .pflow .ar { color: #A89C8A; font-size: 22px; font-weight: 700; }
+  .psrc { margin: 20px 36px 0; padding-top: 16px; border-top: 1px dashed #E5D8CC; font-size: 21px; color: #8A8175; }
+  .warnchip { display: inline-block; margin-top: 4px; background: #FCEBE7; color: #A5261E; font-size: 21px; font-weight: 600; padding: 10px 18px; border-radius: 12px; border: 1px solid #F2CEC6; }
+  .warnchip b { font-family: Consolas, monospace; font-size: 23px; }
+
+  /* next steps (scene 6) */
+  .grid2 { position: absolute; left: 588px; top: 6px; width: 1248px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .ncard { background: #FFF; border: 1px solid rgba(20, 20, 20, .06); border-radius: 24px; padding: 28px 32px; height: 202px;
+    box-shadow: 0 26px 50px -32px rgba(45, 38, 20, .42); display: flex; gap: 22px; align-items: center; }
+  .num { flex: none; width: 56px; height: 56px; border-radius: 50%; background: #E8F0FE; color: #1A73E8; font-family: Consolas, monospace;
+    font-size: 27px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .ncard .ct { font-size: 29px; font-weight: 700; color: #1B1D1E; line-height: 1.3; }
+  .ncard .cs { font-size: 21px; color: #7B7464; margin-top: 8px; line-height: 1.4; }
+  .cleanup { position: absolute; left: 588px; top: 476px; width: 1248px; background: #1B1D1E; color: #F6F2E9; border-radius: 20px;
+    padding: 22px 30px; display: flex; align-items: center; gap: 20px; box-shadow: 0 26px 50px -32px rgba(20, 18, 10, .6); }
+  .cleanup .cl { font-size: 25px; font-weight: 700; flex: none; }
+  .cleanup code { font-family: Consolas, monospace; font-size: 24px; color: #FBBC04; background: rgba(255, 255, 255, .08); padding: 8px 16px; border-radius: 10px; flex: none; }
+  .cleanup .cs2 { font-size: 19px; color: #B9B2A5; line-height: 1.45; margin-left: auto; text-align: right; max-width: 500px; }
+
+  /* end card (scene 7) */
+  .endwrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .endcrew { display: flex; align-items: flex-end; gap: 26px; margin-bottom: 6px; }
+  .endcrew img { filter: drop-shadow(0 20px 22px rgba(50, 40, 15, .2)); }
+  .endcrew img.c1 { height: 158px; } .endcrew img.c2 { height: 128px; } .endcrew img.c3 { height: 112px; }
+  .endlogo { display: flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 700; color: #45423B; margin-top: 8px; }
+  .endlogo img { height: 40px; width: auto; }
+  .endwrap h1 { font-size: 98px; letter-spacing: -2.5px; margin: 18px 0 12px; }
+  .endwrap p { font-size: 32px; color: #504B41; font-weight: 500; }
+  .endurl { margin-top: 30px; background: #1B1D1E; color: #FFF; font-family: Consolas, monospace; font-size: 27px; padding: 14px 32px; border-radius: 999px; }
+  .endnote { margin-top: 26px; font-size: 19px; color: #8C8577; }
+
+  /* subtitle */
+  #subwrap { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; z-index: 55; pointer-events: none; }
+  #subbox { display: inline-block; background: rgba(255, 255, 255, .94); border: 1px solid rgba(20, 20, 20, .07);
+    box-shadow: 0 18px 40px -26px rgba(30, 25, 10, .55); border-radius: 18px; padding: 14px 34px; max-width: 1660px;
+    font-size: 33px; line-height: 1.38; font-weight: 600; color: #22201C; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="prog"></div>
+  <header id="top">
+    <div class="brand"><img src="assets/logo.png" alt=""><span data-t="brand"></span></div>
+    <nav id="chapters">
+      <span data-t="ch0"></span><span data-t="ch1"></span><span data-t="ch2"></span><span data-t="ch3"></span>
+    </nav>
+    <div class="dur">1:00</div>
+  </header>
+
+  <div id="content">
+    <!-- SCENE 1: RESULT -->
+    <section class="scene" id="s1">
+      <div class="col-left">
+        <div class="kicker"><i>01</i><span data-t="s1.kick"></span></div>
+        <h1 data-t="s1.title"></h1>
+        <p class="lead" data-t="s1.lead"></p>
+        <ul class="pts"><li><span data-t="s1.pt1"></span></li><li><span data-t="s1.pt2"></span></li></ul>
+        <div class="crewmini"><img id="crew1a" src="assets/crew/cloud.webp" alt=""><img id="crew1b" src="assets/crew/star.webp" alt=""></div>
+      </div>
+      <div class="panel browser" id="browser">
+        <div class="bar"><span class="dots"><i></i><i></i><i></i></span>
+          <div class="url"><svg viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><span data-t="s1.url"></span></div>
+        </div>
+        <div class="bpage">
+          <div class="hw" id="hello">Hello World!</div>
+          <div class="hwsub" data-t="s1.hwsub"></div>
+        </div>
+        <div class="toast" id="toast"><b>✓</b><span data-t="s1.toast"></span></div>
+      </div>
+      <div class="cmdchip" id="cmdchip"><span class="dollar">$</span><span data-t="s1.cmd"></span></div>
+    </section>
+
+    <!-- SCENE 2: STEP 1 -->
+    <section class="scene" id="s2">
+      <div class="col-left">
+        <div class="kicker"><i>STEP 1 / 3</i><span data-t="s2.kick"></span></div>
+        <h1 data-t="s2.title"></h1>
+        <p class="lead" data-t="s2.lead"></p>
+        <ul class="pts"><li><span data-t="s2.pt1"></span></li><li><span data-t="s2.pt2"></span></li></ul>
+        <div class="crewmini"><img id="crew2" src="assets/crew/blob.webp" alt=""></div>
+      </div>
+      <div class="panel term" id="term2">
+        <div class="tbar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">gcloud · terminal</span></div>
+        <div class="tbody">
+          <div class="line"><span class="ps1">~ $</span><span class="cmd" id="t2c1"></span><span class="cur" id="t2cur1"></span></div>
+          <div class="ok" id="t2o1"><b>✓</b><span data-t="s2.o1"></span></div>
+          <div class="line"><span class="ps1">~ $</span><span class="cmd" id="t2c2"></span><span class="cur" id="t2cur2"></span></div>
+          <div class="ok" id="t2o2"><b>✓</b><span data-t="s2.o2"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: STEP 2 -->
+    <section class="scene s3" id="s3">
+      <div class="col-left">
+        <div class="kicker"><i>STEP 2 / 3</i><span data-t="s3.kick"></span></div>
+        <h1 data-t="s3.title"></h1>
+        <p class="lead" data-t="s3.lead"></p>
+        <ul class="pts"><li><span data-t="s3.pt1"></span></li><li><span data-t="s3.pt2"></span></li></ul>
+        <div class="crewmini"><img id="crew3" src="assets/crew/cushion.webp" alt=""></div>
+      </div>
+      <div class="panel term" id="term3">
+        <div class="tbar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">gcloud · terminal</span></div>
+        <div class="tbody">
+          <div class="line"><span class="ps1">~ $</span><span class="cmd" id="t3c1"></span><span class="cur" id="t3cur"></span></div>
+          <div class="apwrap">
+            <div class="api" id="api1"><b data-t="s3.api1"></b><span data-t="s3.api1s"></span><em>✓ <span data-t="s3.enabled"></span></em></div>
+            <div class="api" id="api2"><b data-t="s3.api2"></b><span data-t="s3.api2s"></span><em>✓ <span data-t="s3.enabled"></span></em></div>
+          </div>
+          <div class="fn" data-t="s3.footnote"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4: STEP 3 -->
+    <section class="scene s4" id="s4">
+      <div class="col-left">
+        <div class="kicker"><i>STEP 3 / 3</i><span data-t="s4.kick"></span></div>
+        <h1 data-t="s4.title"></h1>
+        <p class="lead" data-t="s4.lead"></p>
+        <ul class="pts"><li><span data-t="s4.pt1"></span></li><li><span data-t="s4.pt2"></span></li></ul>
+        <div class="crewmini"><img id="crew4" src="assets/crew/star.webp" alt=""></div>
+      </div>
+      <div class="panel term" id="term4">
+        <div class="tbar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">gcloud · terminal</span></div>
+        <div class="tbody">
+          <div class="line cmdline"><span class="ps1">~/helloworld $</span><span class="cmd" id="t4c1"></span><span class="cur" id="t4cur"></span></div>
+          <div class="prompts">
+            <div class="prow" id="pr1"><span class="q" data-t="s4.p1q"></span><span class="arr">→</span><span class="a" data-t="s4.p1a"></span></div>
+            <div class="prow" id="pr2"><span class="q" data-t="s4.p2q"></span><span class="arr">→</span><span class="a" data-t="s4.p2a"></span></div>
+            <div class="prow" id="pr3"><span class="q" data-t="s4.p3q"></span><span class="arr">→</span><span class="a" data-t="s4.p3a"></span></div>
+            <div class="prow" id="pr4"><span class="q" data-t="s4.p4q"></span><span class="arr">→</span><span class="a" data-t="s4.p4a"></span></div>
+          </div>
+          <div class="success" id="t4ok"><span data-t="s4.success"></span></div>
+          <div class="urlrow" id="t4url"><span data-t="s4.urlpre"></span>https://helloworld-xxxx.run.app</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: PITFALL -->
+    <section class="scene warnc" id="s5">
+      <div class="col-left">
+        <div class="kicker warn"><i>AVOID</i><span data-t="s5.kick"></span></div>
+        <h1 data-t="s5.title"></h1>
+        <p class="lead" data-t="s5.lead"></p>
+        <div class="warnchip" id="warnchip" data-t="s5.srcchip"></div>
+      </div>
+      <div class="panel pitfall" id="pitfall">
+        <div class="ph"><span class="tri">!</span><span data-t="s5.ph"></span></div>
+        <div class="prow2" id="wr1">
+          <div class="q" data-t="s5.q1"></div>
+          <div class="ans"><span class="no" id="no1"><s>n</s> ✗</span><span class="yes" id="yes1">y ✓</span></div>
+        </div>
+        <div class="prow2" id="wr2">
+          <div class="q" data-t="s5.q2"></div>
+          <div class="ans"><span class="no" id="no2"><s>n</s> ✗</span><span class="yes" id="yes2">y ✓</span></div>
+        </div>
+        <div class="pexp" data-t="s5.pexp"></div>
+        <div class="pflow" id="pflow"><span class="st go" data-t="s5.f1"></span><span class="ar">→</span><span class="st" data-t="s5.f2"></span><span class="ar">→</span><span class="st" data-t="s5.f3"></span><span class="ar">→</span><span class="st" data-t="s5.f4"></span></div>
+        <div class="psrc" data-t="s5.psrc"></div>
+      </div>
+    </section>
+
+    <!-- SCENE 6: WHAT'S NEXT -->
+    <section class="scene" id="s6">
+      <div class="col-left">
+        <div class="kicker"><i>NEXT</i><span data-t="s6.kick"></span></div>
+        <h1 data-t="s6.title"></h1>
+        <p class="lead" data-t="s6.lead"></p>
+      </div>
+      <div class="grid2">
+        <div class="ncard" id="nc1"><div class="num">01</div><div><div class="ct" data-t="s6.c1t"></div><div class="cs" data-t="s6.c1s"></div></div></div>
+        <div class="ncard" id="nc2"><div class="num">02</div><div><div class="ct" data-t="s6.c2t"></div><div class="cs" data-t="s6.c2s"></div></div></div>
+        <div class="ncard" id="nc3"><div class="num">03</div><div><div class="ct" data-t="s6.c3t"></div><div class="cs" data-t="s6.c3s"></div></div></div>
+        <div class="ncard" id="nc4"><div class="num">04</div><div><div class="ct" data-t="s6.c4t"></div><div class="cs" data-t="s6.c4s"></div></div></div>
+      </div>
+      <div class="cleanup" id="cleanup">
+        <div class="cl" data-t="s6.clean"></div>
+        <code data-t="s6.cleancmd"></code>
+        <div class="cs2" data-t="s6.cleansub"></div>
+      </div>
+    </section>
+
+    <!-- SCENE 7: END -->
+    <section class="scene" id="s7">
+      <div class="endwrap">
+        <div class="endcrew" id="endcrew">
+          <img class="c1" id="endc1" src="assets/crew/cloud.webp" alt="">
+          <img class="c2" id="endc2" src="assets/crew/star.webp" alt="">
+          <img class="c3" id="endc3" src="assets/crew/cushion.webp" alt="">
+        </div>
+        <div class="endlogo" id="endlogo"><img src="assets/logo.png" alt=""><span>Google Cloud</span></div>
+        <h1 id="endh1" data-t="s7.etitle"></h1>
+        <p id="endp" data-t="s7.esub"></p>
+        <div class="endurl" id="endurl">docs.cloud.google.com</div>
+        <div class="endnote" id="endnote" data-t="s7.enote"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="subwrap"><div id="subbox"><span id="subtext"></span></div></div>
+</div>
+
+<script src="subs.js"></script>
+<script>
+window.__LANG = window.__LANG || 'zh';
+const TEXT = {
+  zh: {
+    brand: 'Google Cloud · 60 秒教程', ch0: '结果展示', ch1: '3 步操作', ch2: '避坑提醒', ch3: '下一步',
+    's1.kick': '结果展示', 's1.title': '先看<br><em>结果</em>', 's1.lead': '一个 Hello World 网页，<br>已经跑在 Cloud Run 上。',
+    's1.pt1': '打开服务网址即可访问', 's1.pt2': '一条命令，从源码部署',
+    's1.url': 'https://helloworld-xxxx.run.app', 's1.hwsub': 'Node.js + Express · 运行在 Cloud Run',
+    's1.toast': 'Success: You deployed a Node.js web app to Cloud Run.', 's1.cmd': 'gcloud run deploy --source .',
+    's2.kick': '安装并初始化', 's2.title': '初始化<br><em>gcloud CLI</em>', 's2.lead': '装好命令行工具，初始化，<br>再选定一个项目。',
+    's2.pt1': '安装 Google Cloud CLI 后运行初始化', 's2.pt2': '已有旧版？先 <code>gcloud components update</code>',
+    's2.o1': 'gcloud CLI 已初始化', 's2.o2': '已选定项目 PROJECT_ID',
+    's3.kick': '启用 API', 's3.title': '启用<br><em>两个 API</em>', 's3.lead': '从源码部署需要<br>Cloud Run 与 Cloud Build。',
+    's3.pt1': '一条命令同时启用两个 API', 's3.pt2': '启用后会自动创建 Compute Engine 默认服务账号',
+    's3.api1': 'Cloud Run Admin API', 's3.api1s': 'run.googleapis.com', 's3.api2': 'Cloud Build API', 's3.api2s': 'cloudbuild.googleapis.com',
+    's3.enabled': '已启用', 's3.footnote': '官方原文：启用 Cloud Run Admin API 后，会自动创建 Compute Engine 默认服务账号。',
+    's4.kick': '从源码部署', 's4.title': '从源码<br><em>部署上线</em>', 's4.lead': '在源码目录执行一条命令，<br>Cloud Run 自动构建容器镜像。',
+    's4.pt1': '<code>--source .</code> 里的点指当前目录', 's4.pt2': '遇到提示一路按 y，再选一个区域',
+    's4.p1q': '服务名（默认 helloworld）', 's4.p1a': '回车', 's4.p2q': '启用额外 API？', 's4.p2a': 'y',
+    's4.p3q': '选择区域', 's4.p3a': 'europe-west1', 's4.p4q': '允许公开访问？', 's4.p4a': 'y',
+    's4.success': 'Success: You deployed a Node.js web app to Cloud Run.', 's4.urlpre': '服务网址： ',
+    's5.kick': '避坑提醒', 's5.title': '这两类提示<br><em>要按 y</em>', 's5.lead': '部署时最容易卡住的一步：<br>把 y 按成 n，部署就断了。',
+    's5.ph': '看到这两类提示，别按 n，也别直接回车', 's5.q1': '提示启用额外 API（例如 Artifact Registry API）', 's5.q2': '提示在所选区域创建仓库',
+    's5.pexp': '按 n 会跳过启用 / 不创建仓库，从源码部署无法继续；按 y 才能继续构建镜像、完成部署。',
+    's5.f1': '按 y 同意', 's5.f2': '启用 Artifact Registry', 's5.f3': '创建仓库', 's5.f4': '继续构建并部署',
+    's5.psrc': '依据：Google Cloud 官方教程 — If you are prompted… respond by pressing y.',
+    's5.srcchip': '官方原文：respond by pressing <b>y</b>',
+    's6.kick': '下一步扩展', 's6.title': '部署成功<br><em>只是开始</em>', 's6.lead': '官方 What\u2019s next 的四件事，<br>以及一条清理提醒。',
+    's6.c1t': '继续开发 Cloud Run 服务', 's6.c1s': 'Developing Cloud Run services',
+    's6.c2t': '构建容器', 's6.c2s': 'Building Containers',
+    's6.c3t': '本地测试服务', 's6.c3s': 'Test a Cloud Run service locally',
+    's6.c4t': '从源码部署下一个版本', 's6.c4s': 'Deploying from source code',
+    's6.clean': '用完清理', 's6.cleancmd': 'gcloud projects delete PROJECT_ID',
+    's6.cleansub': '删除项目可停止计费 · 闲置的 Cloud Run 不计费，但 Artifact Registry 存镜像可能收费',
+    's7.etitle': '60 秒上手 <em>Cloud Run</em>', 's7.esub': '初始化 → 启用 API → 一条命令部署',
+    's7.enote': '非官方教程演示 · 步骤与文案依据 Google Cloud 官方文档'
+  },
+  en: {
+    brand: 'Google Cloud · 60-second tutorial', ch0: 'Result', ch1: '3 steps', ch2: 'Pitfall', ch3: 'Next',
+    's1.kick': 'The result', 's1.title': 'See the<br><em>result</em>', 's1.lead': 'A Hello World page,<br>already live on Cloud Run.',
+    's1.pt1': 'Just open the service URL', 's1.pt2': 'One command, deployed from source',
+    's1.url': 'https://helloworld-xxxx.run.app', 's1.hwsub': 'Node.js + Express · running on Cloud Run',
+    's1.toast': 'Success: You deployed a Node.js web app to Cloud Run.', 's1.cmd': 'gcloud run deploy --source .',
+    's2.kick': 'Install & initialize', 's2.title': 'Initialize<br><em>gcloud CLI</em>', 's2.lead': 'Install the CLI, initialize it,<br>then pick a project.',
+    's2.pt1': 'Install Google Cloud CLI, then run init', 's2.pt2': 'Already installed? Run <code>gcloud components update</code>',
+    's2.o1': 'gcloud CLI initialized', 's2.o2': 'Project set: PROJECT_ID',
+    's3.kick': 'Enable APIs', 's3.title': 'Enable<br><em>two APIs</em>', 's3.lead': 'Deploying from source needs<br>Cloud Run and Cloud Build.',
+    's3.pt1': 'One command enables both APIs', 's3.pt2': 'A Compute Engine default service account is created automatically',
+    's3.api1': 'Cloud Run Admin API', 's3.api1s': 'run.googleapis.com', 's3.api2': 'Cloud Build API', 's3.api2s': 'cloudbuild.googleapis.com',
+    's3.enabled': 'enabled', 's3.footnote': 'Official docs: the Compute Engine default service account is created once the Cloud Run Admin API is enabled.',
+    's4.kick': 'Deploy from source', 's4.title': 'Deploy<br><em>from source</em>', 's4.lead': 'Run one command in your source folder;<br>Cloud Run builds the container image.',
+    's4.pt1': 'The dot in <code>--source .</code> means the current folder', 's4.pt2': 'Press y at each prompt, then pick a region',
+    's4.p1q': 'Service name (default helloworld)', 's4.p1a': 'Enter', 's4.p2q': 'Enable additional APIs?', 's4.p2a': 'y',
+    's4.p3q': 'Region', 's4.p3a': 'europe-west1', 's4.p4q': 'Allow public access?', 's4.p4a': 'y',
+    's4.success': 'Success: You deployed a Node.js web app to Cloud Run.', 's4.urlpre': 'Service URL: ',
+    's5.kick': 'Pitfall', 's5.title': 'Press y,<br><em>not n</em>', 's5.lead': 'The easiest place to get stuck:<br>press n and the deploy stops.',
+    's5.ph': 'On these two prompts, do not press n or just hit Enter',
+    's5.q1': 'Prompted to enable extra APIs (for example Artifact Registry API)',
+    's5.q2': 'Prompted to create a repository in the selected region',
+    's5.pexp': 'Pressing n skips the API or repository, so deploy-from-source cannot continue. Press y to build the image and finish the deploy.',
+    's5.f1': 'Press y', 's5.f2': 'Enable Artifact Registry', 's5.f3': 'Create repository', 's5.f4': 'Continue the deploy',
+    's5.psrc': 'Source: Google Cloud quickstart — "If you are prompted… respond by pressing y."',
+    's5.srcchip': 'Official wording: respond by pressing <b>y</b>',
+    's6.kick': "What's next", 's6.title': 'Deploying is<br><em>step one</em>', 's6.lead': 'Four official next steps,<br>plus one cleanup reminder.',
+    's6.c1t': 'Keep developing Cloud Run services', 's6.c1s': 'Developing Cloud Run services',
+    's6.c2t': 'Build containers', 's6.c2s': 'Building Containers',
+    's6.c3t': 'Test a Cloud Run service locally', 's6.c3s': 'Test a Cloud Run service locally',
+    's6.c4t': 'Deploy the next version from source', 's6.c4s': 'Deploying from source code',
+    's6.clean': 'Clean up', 's6.cleancmd': 'gcloud projects delete PROJECT_ID',
+    's6.cleansub': 'Deleting the project stops billing · idle Cloud Run is not billed, but Artifact Registry storage may be',
+    's7.etitle': 'Cloud Run in <em>60 seconds</em>', 's7.esub': 'Initialize → Enable APIs → One deploy command',
+    's7.enote': 'Unofficial tutorial demo · steps and wording from Google Cloud documentation'
+  }
+};
+
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (k) => 1 - Math.pow(1 - clamp(k), 3);
+const back = (k) => { k = clamp(k); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+
+const LANG = window.__LANG;
+const D = TEXT[LANG] || TEXT.zh;
+document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = D[el.dataset.t] ?? el.dataset.t; });
+document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-CN';
+
+const SUBS = (window.__subs && window.__subs[LANG]) || [];
+
+function setIn(el, t, t0, dur = 0.42, dy = 26) {
+  if (!el) return 0;
+  const k = ease((t - t0) / dur);
+  el.style.opacity = k;
+  el.style.transform = `translateY(${(1 - k) * dy}px)`;
+  return k;
+}
+function pop(el, t, t0, dur = 0.45, s0 = 0.55) {
+  if (!el) return 0;
+  const k = back((t - t0) / dur);
+  const o = clamp((t - t0) / 0.2);
+  el.style.opacity = o;
+  el.style.transform = `scale(${s0 + (1 - s0) * k})`;
+  return clamp(k);
+}
+function type(el, t, t0, t1, text, cur) {
+  const k = clamp((t - t0) / (t1 - t0));
+  el.textContent = text.slice(0, Math.round(k * text.length));
+  if (cur) {
+    const on = (t >= t0 - 0.05) && (t <= t1 + 0.35) && (Math.sin(t * 15.5) > 0);
+    cur.style.opacity = (t >= t0 - 0.05 && t <= t1 + 0.35) ? (on ? 1 : 0) : 0;
+  }
+}
+const hideAll = (els) => els.forEach((el) => { if (el) { el.style.opacity = 0; el.style.transform = 'translateY(24px)'; } });
+
+const SCENES = [['s1', 0, 10], ['s2', 10, 17.5], ['s3', 17.5, 25], ['s4', 25, 38], ['s5', 38, 48], ['s6', 48, 54.5], ['s7', 54.5, 60]];
+const CH = [[0, 10], [10, 38], [38, 48], [48, 60]];
+
+const st1 = ['s1'].map($);
+const s1Els = [$('s1').querySelector('.kicker'), $('s1').querySelector('h1'), $('s1').querySelector('.lead'), $('s1').querySelector('.pts'), $('s1').querySelector('.crewmini'), $('browser'), $('hello'), $('s1').querySelector('.hwsub'), $('toast'), $('cmdchip')];
+
+function seek(t) {
+  // scenes visibility
+  for (const [id, a, b] of SCENES) {
+    const el = $(id);
+    const kin = ease((t - a) / 0.3);
+    const kout = 1 - ease((t - (b - 0.22)) / 0.22);
+    const k = clamp(kin) * clamp(kout);
+    el.style.display = (t < a - 0.02 || t > b + 0.02) ? 'none' : 'block';
+    el.style.opacity = k;
+    el.style.transform = `translateY(${(1 - clamp(kin)) * 16}px)`;
+  }
+  // progress + chapters
+  $('prog').style.width = `${clamp(t / 60) * 100}%`;
+  [...$('chapters').children].forEach((p, i) => {
+    p.classList.toggle('on', t >= CH[i][0] && t < CH[i][1]);
+    p.classList.toggle('done', t >= CH[i][1]);
+  });
+  // crew bob
+  const bob = (el, amp, ph, sp = 2.2) => { if (el) el.style.transform = `translateY(${Math.sin(t * sp + ph) * amp}px)`; };
+  bob($('crew1a'), 5, 0, 2.1); bob($('crew1b'), 6, 1.4, 2.4);
+  bob($('crew2'), 5, .6, 2.2); bob($('crew3'), 5, 1.1, 2.0); bob($('crew4'), 5, 1.8, 2.3);
+  bob($('endc1'), 5, 0, 2.0); bob($('endc2'), 6, 1.2, 2.3); bob($('endc3'), 5, 2.0, 2.1);
+
+  // ------- scene 1 (0-10) -------
+  setIn(s1Els[0], t, 0.12); setIn(s1Els[1], t, 0.24, .5, 30); setIn(s1Els[2], t, 0.5, .45, 22);
+  setIn(s1Els[3], t, 0.7, .42, 18); setIn(s1Els[4], t, 0.95, .5, 26);
+  setIn(s1Els[5], t, 0.98, .55, 44);
+  pop(s1Els[6], t, 1.75, .5, .72);
+  setIn(s1Els[7], t, 2.05, .4, 14);
+  pop(s1Els[8], t, 5.55, .42, .86);
+  setIn(s1Els[9], t, 6.1, .42, 20);
+
+  // ------- scene 2 (10-17.5) -------
+  const s2 = $('s2');
+  setIn(s2.querySelector('.kicker'), t, 10.12); setIn(s2.querySelector('h1'), t, 10.24, .5, 30);
+  setIn(s2.querySelector('.lead'), t, 10.48, .45, 22); setIn(s2.querySelector('.pts'), t, 10.7, .42, 18);
+  setIn(s2.querySelector('.crewmini'), t, 10.95, .5, 26); setIn($('term2'), t, 10.3, .55, 40);
+  type($('t2c1'), t, 10.85, 11.9, 'gcloud init', $('t2cur1'));
+  setIn($('t2o1'), t, 12.2, .35, 14);
+  type($('t2c2'), t, 12.85, 14.45, 'gcloud config set project PROJECT_ID', $('t2cur2'));
+  setIn($('t2o2'), t, 14.8, .35, 14);
+
+  // ------- scene 3 (17.5-25) -------
+  const s3 = $('s3');
+  setIn(s3.querySelector('.kicker'), t, 17.62); setIn(s3.querySelector('h1'), t, 17.74, .5, 30);
+  setIn(s3.querySelector('.lead'), t, 17.98, .45, 22); setIn(s3.querySelector('.pts'), t, 18.2, .42, 18);
+  setIn(s3.querySelector('.crewmini'), t, 18.42, .5, 26); setIn($('term3'), t, 17.8, .55, 40);
+  type($('t3c1'), t, 18.3, 20.9, 'gcloud services enable run.googleapis.com cloudbuild.googleapis.com', $('t3cur'));
+  pop($('api1'), t, 21.35, .42, .8); pop($('api2'), t, 22.1, .42, .8);
+  setIn($('term3').querySelector('.fn'), t, 22.9, .4, 14);
+
+  // ------- scene 4 (25-38) -------
+  const s4 = $('s4');
+  setIn(s4.querySelector('.kicker'), t, 25.12); setIn(s4.querySelector('h1'), t, 25.24, .5, 30);
+  setIn(s4.querySelector('.lead'), t, 25.48, .45, 22); setIn(s4.querySelector('.pts'), t, 25.7, .42, 18);
+  setIn(s4.querySelector('.crewmini'), t, 25.95, .5, 26); setIn($('term4'), t, 25.3, .55, 40);
+  type($('t4c1'), t, 25.7, 27.5, 'gcloud run deploy --source .', $('t4cur'));
+  setIn($('pr1'), t, 27.95, .35, 16); setIn($('pr2'), t, 28.85, .35, 16);
+  setIn($('pr3'), t, 29.75, .35, 16); setIn($('pr4'), t, 30.65, .35, 16);
+  pop($('t4ok'), t, 32.3, .45, .86); setIn($('t4url'), t, 33.5, .42, 14);
+
+  // ------- scene 5 (38-48) -------
+  const s5 = $('s5');
+  setIn(s5.querySelector('.kicker'), t, 38.12); setIn(s5.querySelector('h1'), t, 38.24, .5, 30);
+  setIn(s5.querySelector('.lead'), t, 38.48, .45, 22); setIn($('warnchip'), t, 39.6, .45, 18);
+  setIn($('pitfall'), t, 38.22, .55, 40);
+  setIn($('pitfall').querySelector('.ph'), t, 38.5, .4, 16);
+  setIn($('wr1'), t, 39.0, .42, 20);
+  setIn($('wr2'), t, 39.7, .42, 20);
+  // answers: no struck / yes pops
+  const ans = (no, yes, t0) => {
+    const k = clamp((t - t0) / 0.35);
+    no.style.opacity = 1 - 0.55 * k;
+    yes.style.transform = `scale(${0.6 + 0.4 * back((t - t0) / 0.4)})`;
+    yes.style.opacity = clamp((t - t0) / 0.2);
+  };
+  ans($('no1'), $('yes1'), 40.35); ans($('no2'), $('yes2'), 41.05);
+  setIn($('pitfall').querySelector('.pexp'), t, 41.8, .45, 18);
+  setIn($('pflow'), t, 42.15, .45, 18);
+  setIn($('pitfall').querySelector('.psrc'), t, 42.5, .45, 14);
+
+  // ------- scene 6 (48-54.5) -------
+  const s6 = $('s6');
+  setIn(s6.querySelector('.kicker'), t, 48.12); setIn(s6.querySelector('h1'), t, 48.24, .5, 30);
+  setIn(s6.querySelector('.lead'), t, 48.48, .45, 22);
+  ['nc1', 'nc2', 'nc3', 'nc4'].forEach((id, i) => setIn($(id), t, 48.35 + i * 0.34, .45, 30));
+  setIn($('cleanup'), t, 50.9, .45, 26);
+
+  // ------- scene 7 (54.5-60) -------
+  setIn($('endcrew'), t, 54.62, .55, 36);
+  setIn($('endlogo'), t, 54.75, .45, 24);
+  setIn($('endh1'), t, 54.9, .55, 36);
+  setIn($('endp'), t, 55.18, .45, 22);
+  setIn($('endurl'), t, 55.5, .45, 20);
+  setIn($('endnote'), t, 55.85, .45, 16);
+
+  // ------- subtitles -------
+  let cur = null;
+  for (const s of SUBS) { if (t >= s.s - 0.04 && t <= s.e + 0.2) cur = s; }
+  const box = $('subbox'), tx = $('subtext');
+  if (cur) {
+    tx.textContent = cur.text;
+    box.style.opacity = clamp((t - cur.s + 0.06) / 0.16) * clamp((cur.e + 0.2 - t) / 0.18 + 0.25);
+  } else {
+    box.style.opacity = 0;
+  }
+}
+
+window.__film = { duration: 60, fps: 30, scenes: SCENES, ready: Promise.resolve(), seek };
+seek(0);
+</script>
+</body>
+</html>

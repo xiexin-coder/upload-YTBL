@@ -1,0 +1,51 @@
+{
+  "lang": "en",
+  "generated_at": "2026-12-26T21:14:16",
+  "model": "llm",
+  "sources": [
+    "https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-nodejs-service"
+  ],
+  "platforms": {
+    "bilibili": {
+      "title": "Deploy a Node.js app to Google Cloud Run in 60 seconds: live URL, 3 steps",
+      "description": "A Hello World page, live on Cloud Run — deployed from source with one command.\n\nWhat you'll learn:\n· Initialize the gcloud CLI and enable the two required APIs\n· Deploy from source with gcloud run deploy --source .\n· The prompt where pressing n stops the deploy (and what to press instead)\n\nChapters:\n00:00 The result\n00:10 3 steps\n00:38 Pitfall to avoid\n00:48 What's next\n00:54 Wrap-up\n\nOfficial docs: https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-nodejs-service\n\nThis is an unofficial tutorial demo, not produced by Google Cloud. Narration is AI-synthesized. Steps and wording are based on the official Google Cloud documentation linked above.",
+      "tags": [
+        "Google Cloud Run",
+        "Cloud Run",
+        "Cloud Run tutorial",
+        "Node.js",
+        "deploy from source",
+        "gcloud CLI",
+        "Cloud Run deploy",
+        "Google Cloud quickst",
+        "serverless",
+        "unofficial tutorial"
+      ],
+      "pinned_comment": "One command to remember: gcloud run deploy --source . — the dot means your current folder. Common pitfall: when prompted to enable Artifact Registry or create a repository, press y, not n, or the deploy stops. Docs: https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-nodejs-service — Unofficial tutorial, AI narration. Which step tripped you up? Let me know in the comments.",
+      "dynamic": "New 60-second tutorial: deploy a Node.js app to Google Cloud Run from source and get a live service URL. Covers the gcloud CLI init, enabling Cloud Run and Cloud Build APIs, and the prompt where pressing n stops the deploy. Unofficial tutorial demo, AI narration, based on the official Google Cloud quickstart. Docs linked in the description."
+    },
+    "youtube": {
+      "title": "Deploy a Node.js app to Google Cloud Run in 60 seconds | Live URL, 3 steps",
+      "description": "A Hello World page, already live on Cloud Run — deployed from source with one command.\nSee the result first, then the 3 steps that get you there.\n\nWhat you'll learn:\n· Initialize the gcloud CLI and select a project\n· Enable the Cloud Run and Cloud Build APIs\n· Deploy from source with gcloud run deploy --source .\n· The prompt where pressing n stops the deploy\n\nChapters:\n00:00 The result\n00:10 3 steps\n00:38 Pitfall to avoid\n00:48 What's next\n00:54 Wrap-up\n\nCommands:\ngcloud run deploy --source .\ngcloud projects delete PROJECT_ID\n\nLinks:\nOfficial docs: https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-nodejs-service\n\nDisclaimer: This is an unofficial tutorial demo, not produced by Google Cloud. Narration is AI-synthesized. Steps and wording are based on the official Google Cloud documentation linked above.",
+      "tags": [
+        "Google Cloud Run",
+        "Cloud Run tutorial",
+        "Cloud Run deploy from source",
+        "gcloud CLI",
+        "Node.js deployment",
+        "Google Cloud quickstart",
+        "deploy Node.js app",
+        "Cloud Build API",
+        "serverless deployment",
+        "Google Cloud CLI",
+        "Cloud Run Node.js",
+        "deploy from source",
+        "unofficial tutorial",
+        "Cloud Run 60 seconds",
+        "Google Cloud tutorial"
+      ],
+      "pinned_comment": "One command to remember: gcloud run deploy --source . — the dot means the current folder. Common pitfall: when prompted to enable Artifact Registry or create a repository, press y, not n, or the deploy stops. Docs: https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-nodejs-service — Unofficial tutorial, AI narration. Which prompt tripped you up? Tell me in the comments."
+    }
+  },
+  "warnings": []
+}

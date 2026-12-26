@@ -1,0 +1,78 @@
+{
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "transition": "fade",
+    "transition_seconds": 0.4,
+    "clip_audio_volume": 0.15,
+    "no_voice_audio_volume": 1.0,
+    "preset": "veryfast",
+    "threads": 4
+  },
+  "subtitles": {
+    "enabled": true,
+    "font_name": "Microsoft YaHei",
+    "font_file": "C:\\Windows\\Fonts\\msyh.ttc",
+    "font_size": 15,
+    "primary_color": "&H00FFFFFF",
+    "outline_color": "&H00000000",
+    "outline": 1.6,
+    "shadow": 0.6,
+    "margin_v": 48,
+    "max_chars_per_line": 22
+  },
+  "whisper": {
+    "model": "small",
+    "device": "cpu",
+    "compute_type": "int8",
+    "language": "zh",
+    "beam_size": 5,
+    "vad": true,
+    "hf_endpoint": "https://hf-mirror.com",
+    "download_root": "models",
+    "initial_prompt": "原神，至冬女皇，阿纳斯塔西娅，达妮卡，提瓦特，极夜，七神，尘世七执政，愚人众，圣遗物，深渊，命座，元素战技，元素爆发，抽卡，原石，纠缠之缘，保底，卡池，配队，版本更新。",
+    "glossary": {
+      "Billy Billy": "Bilibili",
+      "Bili Bili": "Bilibili",
+      "Billi Billi": "Bilibili",
+      "Bilibilly": "Bilibili",
+      "Miku Miku Dance": "MikuMikuDance",
+      "Mika Mika Dance": "MikuMikuDance",
+      "Genchin": "Genshin",
+      "Genshin Impact": "Genshin Impact"
+    }
+  },
+  "audio": {
+    "voiceover_volume": 1.0,
+    "bgm_volume": 0.12,
+    "bgm_fade_out": 2.0
+  },
+  "bilibili": {
+    "cookie_file": "cookies/bili_cookies.json",
+    "tid": 172,
+    "topic_name": "原神UP主激励计划",
+    "topic_id": 3219,
+    "mission_id": null,
+    "original": true,
+    "no_reprint": true,
+    "submit_api": "auto",
+    "open_elec": false,
+    "up_close_reply": false
+  },
+  "youtube": {
+    "client_secret_file": "credentials/client_secret.json",
+    "token_file": "credentials/token.json",
+    "category_id": "20",
+    "privacy_status": "public",
+    "language": "en",
+    "made_for_kids": false,
+    "self_declared_made_for_kids": false,
+    "playlist_id": "",
+    "proxy": "http://127.0.0.1:11304"
+  },
+  "ffmpeg_path": "",
+  "ffprobe_path": "",
+  "commentary_max_source_seconds": 30,
+  "commentary_max_source_fraction": 0.25
+}

@@ -1,0 +1,46 @@
+{
+  "lang": "zh",
+  "generated_at": "2026-12-26T21:14:13",
+  "model": "llm",
+  "sources": [
+    "https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-nodejs-service"
+  ],
+  "platforms": {
+    "bilibili": {
+      "title": "60 秒上手 Google Cloud Run：一条命令从源码部署 Hello World 网页",
+      "description": "先看结果，再用 60 秒走完初始化、启用 API、从源码部署三步。\n\n· 结果展示：一个 Hello World 网页已经跑在 Cloud Run 上，打开服务网址即可访问\n· 3 步操作：初始化 gcloud CLI、启用 Cloud Run 与 Cloud Build 两个 API、执行 gcloud run deploy --source .\n· 避坑提醒：部署时遇到启用额外 API 或创建仓库的提示，按 y 继续，别按 n\n\n00:00 结果展示\n00:10 3 步操作\n00:38 避坑提醒\n00:48 下一步扩展\n00:54 收尾\n\n官方文档：https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-nodejs-service\n\n非官方教程演示，非 Google Cloud 官方出品；旁白为 AI 合成，步骤与文案依据 Google Cloud 官方文档。",
+      "tags": [
+        "Google Cloud Run",
+        "Cloud Run 教程",
+        "Google Cloud",
+        "gcloud CLI",
+        "从源码部署",
+        "云服务部署",
+        "Node.js",
+        "Hello World",
+        "快速上手",
+        "非官方教程"
+      ],
+      "pinned_comment": "补充一个常见坑：执行 gcloud run deploy --source . 时，如果提示启用 Artifact Registry API 或在该区域创建仓库，按 y 才能继续构建镜像；按 n 会中断部署。完整步骤见官方文档：https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-nodejs-service 。非官方教程，AI 配音。你部署时还卡在哪一步？留言告诉我。",
+      "dynamic": "【60 秒上手 Cloud Run】一条命令，从源码部署一个 Hello World 网页到 Cloud Run。视频里走完初始化 gcloud CLI、启用两个 API、gcloud run deploy --source . 三步，并提醒部署时两类提示要按 y。非官方教程演示，旁白为 AI 合成，依据 Google Cloud 官方文档。完整文档链接在简介里。"
+    },
+    "youtube": {
+      "title": "60 秒上手 Google Cloud Run：一条命令从源码部署 Hello World 网页",
+      "description": "先看结果：一个 Hello World 网页已经跑在 Cloud Run 上，打开服务网址即可访问。\n60 秒走完初始化 gcloud CLI、启用两个 API、从源码部署三步。\n\nWhat you'll learn\n· 初始化 gcloud CLI 并选定项目\n· 启用 Cloud Run Admin API 与 Cloud Build API\n· 执行 gcloud run deploy --source . 从源码部署\n· 部署时遇到启用额外 API 或创建仓库的提示，按 y 继续\n\nChapters\n00:00 结果展示\n00:10 3 步操作\n00:38 避坑提醒\n00:48 下一步扩展\n00:54 收尾\n\nCommands / Links\n· gcloud run deploy --source .\n· gcloud components update\n· 官方文档：https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-nodejs-service\n\nDisclaimer\n非官方教程演示，非 Google Cloud 官方出品；旁白为 AI 合成，步骤与文案依据 Google Cloud 官方文档。",
+      "tags": [
+        "Google Cloud Run",
+        "Cloud Run tutorial",
+        "Google Cloud",
+        "gcloud CLI",
+        "deploy from source",
+        "Cloud Run quickstart",
+        "Node.js",
+        "Hello World",
+        "cloud deployment",
+        "unofficial tutorial"
+      ],
+      "pinned_comment": "补充一个常见坑：执行 gcloud run deploy --source . 时，如果提示启用 Artifact Registry API 或在该区域创建仓库，按 y 才能继续构建镜像；按 n 会中断部署。完整步骤见官方文档：https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-nodejs-service 。非官方教程，AI 配音。你部署时还卡在哪一步？留言告诉我。"
+    }
+  },
+  "warnings": []
+}
